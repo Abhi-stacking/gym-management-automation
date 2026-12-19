@@ -1,0 +1,129 @@
+{
+  "name": "Gym enrollment",
+  "nodes": [
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Form Responses 1",
+          "mode": "name"
+        },
+        "filtersUI": {
+          "values": []
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        0,
+        0
+      ],
+      "id": "04b20869-d89b-4144-97f3-2d01288b09fc",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "YOUR_GOOGLE_SHEETS_CREDENTIAL_ID",
+          "name": "YOUR_GOOGLE_SHEETS_CREDENTIAL"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "YOUR_GYM_OWNER_EMAIL",
+        "subject": "=New Gym Membership Registration",
+        "emailType": "text",
+        "message": "=Hello,\n\nA new member has successfully registered at the gym.\n\nMember Details\n\nName: {{ $json.Name }}\n\nMobile: {{ $json.phone }}\n\nEmail: {{ $json.email }}\n\nMembership Plan: {{ $json.plan }}\n\nStart Date: {{ $json.start_date }}\n\nPlease check the membership records for further details.",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        384,
+        -64
+      ],
+      "id": "e8dc613f-4e00-40b3-94e2-e44f88c9ecbb",
+      "name": "owner",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "YOUR_GMAIL_CREDENTIAL_ID",
+          "name": "YOUR_GMAIL_CREDENTIAL"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Get row(s) in sheet').item.json.Email }}",
+        "subject": "Gym Membership Registration Confirmation",
+        "emailType": "text",
+        "message": "=Hi {{ $json[\"Full Name\"] }},\n\nThank you for registering with our gym!\n\nWe have received your membership registration successfully. Here are your registration details:\n\nMembership Plan: {{ $json[\"Membership Plan\"] }}\n\nStart Date: {{ $json[\"Membership Start Date\"] }}\n\nPayment Status: {{ $json[\"Payment Status\"] }}\n\nPayment Method: {{ $json[\"Payment Method\"] }}\n\nWe're glad to have you with us. Our team looks forward to supporting you on your fitness journey.\n\nIf you have any questions or need assistance, feel free to contact us.\n\nBest regards,\nGym Management Team",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        400,
+        96
+      ],
+      "id": "7eb500bb-07a4-4308-8802-210abe1871e6",
+      "name": "member",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "YOUR_GMAIL_CREDENTIAL_ID",
+          "name": "YOUR_GMAIL_CREDENTIAL"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Enrollment workflow",
+        "height": 96,
+        "width": 150
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -224,
+        0
+      ],
+      "id": "2d182219-fabf-4944-8d6d-8a07afb63ff8",
+      "name": "Sticky Note"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "owner",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "member",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "bd2a8f4b-c1bb-4db2-b306-64f12cbf13da",
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "nodeGroups": [],
+  "id": "D5EpaPIAAwwGveao",
+  "tags": []
+}
