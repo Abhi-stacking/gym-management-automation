@@ -1,0 +1,318 @@
+{
+  "name": "Feedback and Renewal",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "id": "a27a18b4-be78-4214-8a3f-9c00726754f8",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "list",
+          "cachedResultName": "YOUR_SPREADSHEET_NAME"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "YOUR_SHEET_TAB_ID",
+          "mode": "list",
+          "cachedResultName": "YOUR_SHEET_TAB_NAME"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        224,
+        0
+      ],
+      "id": "b6453cdd-2358-49db-98b5-3bbe31d63078",
+      "name": "Get row(s) in sheet"
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst items = $input.all();\nconst now = new Date();\n\nconst indiaTime = new Date(\n  now.toLocaleString(\"en-US\", {\n    timeZone: \"Asia/Kolkata\"\n  })\n);\n\nconst is10PM = indiaTime.getHours() === 22;\n\nfunction parseDate(value) {\n  if (!value) return null;\n\n  const str = String(value).trim();\n\n  // YYYY-MM-DD\n  let match = str.match(/^(\\d{4})-(\\d{2})-(\\d{2})$/);\n\n  if (match) {\n    return new Date(Date.UTC(\n      Number(match[1]),\n      Number(match[2]) - 1,\n      Number(match[3])\n    ));\n  }\n\n  // MM/DD/YYYY\n  match = str.match(/^(\\d{1,2})\\/(\\d{1,2})\\/(\\d{4})$/);\n\n  if (match) {\n    return new Date(Date.UTC(\n      Number(match[3]),\n      Number(match[1]) - 1,\n      Number(match[2])\n    ));\n  }\n\n  return null;\n}\n\nfunction addMonths(date, months) {\n  const year = date.getUTCFullYear();\n  const month = date.getUTCMonth();\n  const day = date.getUTCDate();\n\n  const target = new Date(Date.UTC(year, month + months, 1));\n\n  const lastDay = new Date(Date.UTC(\n    target.getUTCFullYear(),\n    target.getUTCMonth() + 1,\n    0\n  )).getUTCDate();\n\n  return new Date(Date.UTC(\n    target.getUTCFullYear(),\n    target.getUTCMonth(),\n    Math.min(day, lastDay)\n  ));\n}\n\nfunction dateKey(date) {\n  return date.toISOString().slice(0, 10);\n}\n\nconst today = dateKey(new Date(Date.UTC(\n  indiaTime.getFullYear(),\n  indiaTime.getMonth(),\n  indiaTime.getDate()\n)));\n\nconst results = [];\n\nfor (const item of items) {\n  const data = item.json;\n\n  const email = String(data.Email || \"\").trim();\n  const plan = String(data[\"Membership Plan\"] || \"\")\n    .trim()\n    .toLowerCase();\n\n  const startDate = parseDate(data[\"Membership start Date\"]);\n\n  const sent = String(data[\"Feedback Reminder Sent\"] || \"\")\n    .trim()\n    .toLowerCase();\n\n  if (!email || !startDate || sent === \"yes\") continue;\n\n  let expiryDate;\n\n  if (plan.includes(\"trial\")) {\n    expiryDate = new Date(startDate);\n\n    // Trial registered at or after 10 PM expires the next day.\n    const timestamp = String(data.Timestamp || \"\");\n    const timeMatch = timestamp.match(\n      /\\s(\\d{1,2}):(\\d{2})(?::(\\d{2}))?/\n    );\n\n    if (timeMatch && Number(timeMatch[1]) >= 22) {\n      expiryDate.setUTCDate(expiryDate.getUTCDate() + 1);\n    }\n\n  } else {\n    let months = 0;\n\n    if (plan.includes(\"monthly\") || plan.includes(\"1 month\")) {\n      months = 1;\n    } else if (plan.includes(\"3 month\") || plan.includes(\"quarterly\")) {\n      months = 3;\n    } else if (plan.includes(\"6 month\") || plan.includes(\"half\")) {\n      months = 6;\n    } else if (plan.includes(\"12 month\") || plan.includes(\"yearly\")) {\n      months = 12;\n    }\n\n    if (!months) continue;\n\n    expiryDate = addMonths(startDate, months);\n    expiryDate.setUTCDate(expiryDate.getUTCDate() - 1);\n  }\n\n  if (!is10PM || dateKey(expiryDate) !== today) continue;\n\n  results.push({\n    json: {\n      ...data,\n      subject: \"We'd Love Your Feedback!\",\n      reminder_message: `Hello ${data.Name || \"Member\"},\n\nYour gym membership period has reached its final day.\n\nWe would appreciate your feedback about your experience with our gym.\n\nPlease complete our feedback form:\n\nPASTE_YOUR_GOOGLE_FORM_LINK_HERE\n\nThank you,\nGym Management`\n    }\n  });\n}\n\nreturn results;\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        448,
+        0
+      ],
+      "id": "1c4a73ba-4dc6-438b-8266-1c89c7646dc1",
+      "name": "Code in JavaScript",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Get row(s) in sheet').item.json.Email }}",
+        "subject": "Feedback Form",
+        "emailType": "text",
+        "message": "=Please fill the feedback from:\nYOUR_FEEDBACK_GOOGLE_FORM_URL\n\nPlease fill the form to begin next journey:\nYOUR_RENEWAL_GOOGLE_FORM_URL",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        656,
+        0
+      ],
+      "id": "498b119b-e831-42dc-810c-3e2360eb856c",
+      "name": "Send a message"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "list",
+          "cachedResultName": "YOUR_SPREADSHEET_NAME"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "YOUR_SHEET_TAB_ID",
+          "mode": "list",
+          "cachedResultName": "YOUR_SHEET_TAB_NAME"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Feedback Reminder Sent": "=yes",
+            "Email": "={{ $('Get row(s) in sheet').item.json.Email }}"
+          },
+          "matchingColumns": [
+            "Email"
+          ],
+          "schema": [
+            {
+              "id": "Timestamp",
+              "displayName": "Timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Phone number",
+              "displayName": "Phone number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Membership  Plan",
+              "displayName": "Membership  Plan",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Membership start Date",
+              "displayName": "Membership start Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Preferred Workout Timing",
+              "displayName": "Preferred Workout Timing",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Payment method",
+              "displayName": "Payment method",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Payment status",
+              "displayName": "Payment status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Trial Reminder Sent",
+              "displayName": "Trial Reminder Sent",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Long Term Reminder Sent",
+              "displayName": "Long Term Reminder Sent",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Payment Reminder Sent",
+              "displayName": "Payment Reminder Sent",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Feedback Reminder Sent",
+              "displayName": "Feedback Reminder Sent",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        880,
+        0
+      ],
+      "id": "511f9d9d-dd5a-4ae0-ab87-691af33730f8",
+      "name": "Update row in sheet"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message": {
+      "main": [
+        [
+          {
+            "node": "Update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "nodeGroups": [],
+  "tags": []
+}

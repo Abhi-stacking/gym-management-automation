@@ -1,0 +1,347 @@
+{
+  "name": "membership expiry",
+  "nodes": [
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "list",
+          "cachedResultName": "Gym membership"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 996681401,
+          "mode": "list",
+          "cachedResultName": "Form Responses 1"
+        },
+        "filtersUI": {
+          "values": []
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -80,
+        -32
+      ],
+      "id": "024eab3a-d50f-4b08-a7ea-d6887d2efb93",
+      "name": "Get row(s) in sheet1"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -304,
+        -32
+      ],
+      "id": "ff93cd2f-5581-410a-8170-30c882a12c61",
+      "name": "timer"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "list",
+          "cachedResultName": "Gym membership"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 996681401,
+          "mode": "list",
+          "cachedResultName": "Form Responses 1"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Trial Reminder Sent": "={{ $json.reminder_key === \"Trial Reminder Sent\" ? \"Yes\" : $('Get row(s) in sheet1').item.json[\"Trial Reminder Sent\"] }}",
+            "Long Term Reminder Sent": "={{ $json.reminder_key === \"Long Term Reminder Sent\" ? \"Yes\" : $('Get row(s) in sheet1').item.json[\"Long Term Reminder Sent\"] }}",
+            "Email": "={{ $('Get row(s) in sheet1').item.json.Email }}"
+          },
+          "matchingColumns": [
+            "Email"
+          ],
+          "schema": [
+            {
+              "id": "Timestamp",
+              "displayName": "Timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Phone number",
+              "displayName": "Phone number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Membership  Plan",
+              "displayName": "Membership  Plan",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Membership start Date",
+              "displayName": "Membership start Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Preferred Workout Timing",
+              "displayName": "Preferred Workout Timing",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Payment method",
+              "displayName": "Payment method",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Payment status",
+              "displayName": "Payment status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Trial Reminder Sent",
+              "displayName": "Trial Reminder Sent",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Long Term Reminder Sent",
+              "displayName": "Long Term Reminder Sent",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        560,
+        -32
+      ],
+      "id": "ff7d7cc6-1708-4057-b5d6-afd11d734b97",
+      "name": "Update row in sheet"
+    },
+    {
+      "parameters": {
+        "content": "## Reminder Workflow",
+        "height": 96,
+        "width": 150
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -544,
+        -32
+      ],
+      "id": "e0886bf1-9ceb-474c-b63a-778da9ecd0b4",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst now = new Date();\n\nconst indiaNow = new Date(\n  now.toLocaleString(\"en-US\", {\n    timeZone: \"Asia/Kolkata\"\n  })\n);\n\nconst today = new Date(\n  indiaNow.getFullYear(),\n  indiaNow.getMonth(),\n  indiaNow.getDate()\n);\n\n// Parse Google Sheets dates without changing the calendar date\nfunction parseDate(value) {\n  if (!value) return null;\n\n  const str = String(value).trim();\n\n  // YYYY-MM-DD\n  let match = str.match(/^(\\d{4})-(\\d{1,2})-(\\d{1,2})/);\n\n  if (match) {\n    return new Date(\n      Number(match[1]),\n      Number(match[2]) - 1,\n      Number(match[3])\n    );\n  }\n\n  // MM/DD/YYYY\n  match = str.match(/^(\\d{1,2})\\/(\\d{1,2})\\/(\\d{4})/);\n\n  if (match) {\n    return new Date(\n      Number(match[3]),\n      Number(match[1]) - 1,\n      Number(match[2])\n    );\n  }\n\n  return null;\n}\n\n// Parse Google Sheets timestamp in MM/DD/YYYY HH:mm:ss format\nfunction parseTimestamp(value) {\n  if (!value) return null;\n\n  const str = String(value).trim();\n\n  const match = str.match(\n    /^(\\d{1,2})\\/(\\d{1,2})\\/(\\d{4})\\s+(\\d{1,2}):(\\d{2})(?::(\\d{2}))?/\n  );\n\n  if (match) {\n    return new Date(\n      Number(match[3]),\n      Number(match[1]) - 1,\n      Number(match[2]),\n      Number(match[4]),\n      Number(match[5]),\n      Number(match[6] || 0)\n    );\n  }\n\n  const parsed = new Date(value);\n\n  if (isNaN(parsed.getTime())) return null;\n\n  const local = new Date(\n    parsed.toLocaleString(\"en-US\", {\n      timeZone: \"Asia/Kolkata\"\n    })\n  );\n\n  return local;\n}\n\n// Add membership months, handling month-end dates\nfunction addMonths(date, months) {\n  const result = new Date(date);\n  const day = result.getDate();\n\n  result.setDate(1);\n  result.setMonth(result.getMonth() + months);\n\n  const lastDay = new Date(\n    result.getFullYear(),\n    result.getMonth() + 1,\n    0\n  ).getDate();\n\n  result.setDate(Math.min(day, lastDay));\n\n  return result;\n}\n\nfunction sameDay(a, b) {\n  return (\n    a.getFullYear() === b.getFullYear() &&\n    a.getMonth() === b.getMonth() &&\n    a.getDate() === b.getDate()\n  );\n}\n\nconst results = [];\n\nfor (const item of $input.all()) {\n  const data = item.json;\n\n  const plan = String(data[\"Membership  Plan\"] || \"\")\n    .trim()\n    .toLowerCase();\n\n  const email = String(data[\"Email\"] || \"\").trim();\n\n  if (!email) continue;\n\n  let expiryDate;\n  let reminderKey;\n  let subject;\n\n  // TRIAL MEMBERS\n  if (plan === \"trial\") {\n    const registration = parseTimestamp(data[\"Timestamp\"]);\n\n    if (!registration || isNaN(registration.getTime())) {\n      continue;\n    }\n\n    // Trial expires at 10 PM on registration day\n    expiryDate = new Date(\n      registration.getFullYear(),\n      registration.getMonth(),\n      registration.getDate(),\n      22, 0, 0, 0\n    );\n\n    // Registration at or after 10 PM:\n    // expiry moves to 10 PM the following day\n    if (registration.getHours() >= 22) {\n      expiryDate.setDate(expiryDate.getDate() + 1);\n    }\n\n    // Reminder is one hour before expiry\n    const reminderTime = new Date(\n      expiryDate.getTime() - 60 * 60 * 1000\n    );\n\n    const difference =\n      indiaNow.getTime() - reminderTime.getTime();\n\n    // Schedule Trigger runs every 5 minutes\n    if (\n      difference < 0 ||\n      difference >= 5 * 60 * 1000\n    ) {\n      continue;\n    }\n\n    // Skip if already sent\n    if (\n      String(data[\"Trial Reminder Sent\"] || \"\")\n        .trim()\n        .toLowerCase() === \"yes\"\n    ) {\n      continue;\n    }\n\n    reminderKey = \"Trial Reminder Sent\";\n\n    subject = \"Your Free Gym Trial Expires in 1 Hour!\";\n  }\n\n  // LONG-TERM MEMBERS\n  else {\n    const planMonths = {\n      \"monthly\": 1,\n      \"quarterly (3 months)\": 3,\n      \"half-yearly (6 months)\": 6,\n      \"yearly (12 months)\": 12\n    };\n\n    const months = planMonths[plan];\n\n    if (!months) continue;\n\n    const startDate = parseDate(\n      data[\"Membership start Date\"]\n    );\n\n    if (!startDate || isNaN(startDate.getTime())) {\n      continue;\n    }\n\n    // Calculate membership expiry\n    expiryDate = addMonths(startDate, months);\n\n    // Expiry is one day before the corresponding date\n    expiryDate.setDate(expiryDate.getDate() - 1);\n\n    // Reminder is 3 days before expiry\n    const reminderDate = new Date(expiryDate);\n\n    reminderDate.setDate(reminderDate.getDate() - 3);\n\n    if (!sameDay(today, reminderDate)) {\n      continue;\n    }\n\n    // Skip if already sent\n    if (\n      String(data[\"Long Term Reminder Sent\"] || \"\")\n        .trim()\n        .toLowerCase() === \"yes\"\n    ) {\n      continue;\n    }\n\n    reminderKey = \"Long Term Reminder Sent\";\n\n    subject = \"Your Gym Membership Expires in 3 Days\";\n  }\n\n  results.push({\n    json: {\n      ...data,\n      is_trial: plan === \"trial\",\n      reminder_key: reminderKey,\n      subject,\n      expiry_date: expiryDate.toISOString()\n    }\n  });\n}\n\nreturn results;\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        144,
+        -32
+      ],
+      "id": "3095960d-4431-457a-8ba9-9bb037c165b3",
+      "name": "Code"
+    },
+    {
+      "parameters": {
+        "sendTo": "YOUR_GYM_OWNER_EMAIL",
+        "subject": "=Gym Membership Expiry Alert – 3 Days Remaining",
+        "emailType": "text",
+        "message": "=Hello,\n\nThe following member's gym membership will expire in 3 days.\n\nMember Details:\n\nName: {{ $('Get row(s) in sheet1').item.json.Name }}\n\nMobile: {{ $('Get row(s) in sheet1').item.json['Phone number'] }}\n\nEmail: {{ $('Get row(s) in sheet1').item.json.Email }}\n\nMembership Plan: {{ $('Get row(s) in sheet1').item.json['Membership  Plan'] }}\n\n\nPlease follow up with the member regarding membership renewal.\n\nRegards,\nGym Membership Management System",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        336,
+        -96
+      ],
+      "id": "ccc35834-ab33-492c-9b88-d6c3bc3e33c6",
+      "name": "owner"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Get row(s) in sheet1').item.json.Email }}",
+        "subject": "={{\n  $json.is_trial\n    ? \"Your Free Gym Trial Ends Today!\"\n    : $json.days_left === 0\n      ? \"Your Gym Membership Expires Today\"\n      : `Your Gym Membership Expires in ${$json.days_left} Days`\n}}",
+        "emailType": "text",
+        "message": "=Hello {{ $json[\"Full Name\"] }},  \n\nThis is a friendly reminder that your gym membership will expire on {{ $json.expiry_date }}.  \n\nOnly 3 days remain!  Please contact the gym reception to renew your membership and continue your fitness journey without interruption.  \nThank you for being a valued member.  \n\nTo enroll again, please fill out the form: \nYOUR_MEMBERSHIP_RENEWAL_FORM_URL\n\nRegards,\nGym Management Team",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        336,
+        96
+      ],
+      "id": "1f1da961-2f69-4d88-a72a-64b09be1e096",
+      "name": "member"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Get row(s) in sheet1": {
+      "main": [
+        [
+          {
+            "node": "Code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "timer": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code": {
+      "main": [
+        [
+          {
+            "node": "member",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "owner",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "owner": {
+      "main": [
+        [
+          {
+            "node": "Update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "member": {
+      "main": [
+        [
+          {
+            "node": "Update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "meta": {},
+  "nodeGroups": [],
+  "tags": []
+}
